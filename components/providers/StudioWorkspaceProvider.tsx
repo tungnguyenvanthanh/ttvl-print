@@ -52,6 +52,7 @@ interface StudioWorkspaceContextValue {
   loadQuoteFromHistory: (entry: SavedQuoteEntry) => void;
   deleteQuoteFromHistory: (id: string) => void;
   applyPresetToQuote: (preset: QuoteConfig, sourceTitle: string) => void;
+  orderPresetDirectly: (preset: QuoteConfig, sourceTitle: string) => void;
   sendActiveQuoteToOrder: () => void;
   recordSubmittedOrder: (order: SubmittedOrder) => void;
   orderHighlightActive: boolean;
@@ -194,6 +195,31 @@ export function StudioWorkspaceProvider({ children }: { children: React.ReactNod
     [showToast]
   );
 
+  const orderPresetDirectly = useCallback(
+    (preset: QuoteConfig, sourceTitle: string) => {
+      const nextConfig: QuoteConfig = { ...preset, finishingIds: [...preset.finishingIds] };
+      setQuoteConfig(nextConfig);
+      setOrderHighlightActive(true);
+      if (highlightTimerRef.current) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+      highlightTimerRef.current = window.setTimeout(() => {
+        setOrderHighlightActive(false);
+      }, 1800);
+
+      const calc = calculatePrintQuote(nextConfig);
+      showToast(
+        `Đã nạp cấu hình "${sourceTitle}" sang phiếu đặt in`,
+        `${formatVnd(calc.totalVnd)} · ${nextConfig.quantity} sản phẩm`
+      );
+      const target = document.getElementById('dat-in-nhanh');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    },
+    [showToast]
+  );
+
   const sendActiveQuoteToOrder = useCallback(() => {
     saveCurrentQuote();
     setOrderHighlightActive(true);
@@ -250,6 +276,7 @@ export function StudioWorkspaceProvider({ children }: { children: React.ReactNod
         loadQuoteFromHistory,
         deleteQuoteFromHistory,
         applyPresetToQuote,
+        orderPresetDirectly,
         sendActiveQuoteToOrder,
         recordSubmittedOrder,
         orderHighlightActive,

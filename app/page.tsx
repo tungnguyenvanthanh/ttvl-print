@@ -5,6 +5,8 @@ import { AmbientAtelierMotion } from '@/components/motion/AmbientAtelierMotion';
 import KineticMarqueeDivider from '@/components/motion/KineticMarqueeDivider';
 import { SublimationHeroSection } from '@/components/hero/SublimationHeroSection';
 import { Mug3DStudio } from '@/components/mug-studio/Mug3DStudio';
+import { MetalPrintVideoStudio } from '@/components/sections/MetalPrintVideoStudio';
+import { CanvasBagShowcase } from '@/components/sections/CanvasBagShowcase';
 import { QuoteCalculatorSection } from '@/components/sections/QuoteCalculatorSection';
 import { PortfolioShowcaseSection } from '@/components/sections/PortfolioShowcaseSection';
 import { BrandColorLabSection } from '@/components/sections/BrandColorLabSection';
@@ -32,6 +34,12 @@ export default function HomePage() {
 
         {/* Centerpiece 320vh Pinned 3D Ceramic Mug Sublimation Studio */}
         <Mug3DStudio />
+
+        {/* Creative Showcase A: Xưởng Tranh Nhôm Thăng Hoa HD (Dual Video + Metallic Light Shader) */}
+        <MetalPrintVideoStudio />
+
+        {/* Creative Showcase B: Túi Vải Canvas 340gsm Doanh Nghiệp (3D 2-Sided Flipper + Macro Fabric Loupe) */}
+        <CanvasBagShowcase />
 
         {/* Section 2: Thư Viện Ấn Phẩm 3D Tilt & Thiết Bị Xưởng Tương Tác */}
         <PortfolioShowcaseSection />

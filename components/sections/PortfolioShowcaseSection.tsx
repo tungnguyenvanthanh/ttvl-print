@@ -147,24 +147,17 @@ function StudioMockupVisual({ kind }: { kind: PreviewKind }) {
 
   if (kind === 'tote-saigon') {
     return (
-      <div className="relative w-full h-full bg-[#ECEAE4] dark:bg-[#1B2433] flex items-center justify-center p-6 overflow-hidden">
-        <div className="relative flex flex-col items-center group-hover:-translate-y-1 transition-transform duration-300">
-          <div className="w-20 h-10 border-[6px] border-b-0 border-[#D6CEC2] dark:border-[#94A3B8]/60 rounded-t-full -mb-1" />
-          <div className="relative w-44 sm:w-48 h-48 sm:h-52 bg-[#F7F4EE] border border-[#D4CBBF] shadow-md rounded-b-md p-3 flex flex-col justify-between">
-            <div className="relative w-full h-32 rounded-[2px] overflow-hidden border border-black/5">
-              <Image
-                src={STUDIO_ASSETS.saigonArtwork}
-                alt="Túi Canvas 340gsm in Sài Gòn Skyline"
-                fill
-                referrerPolicy="no-referrer"
-                className="object-cover"
-              />
-            </div>
-            <div className="flex items-center justify-between text-[9px] font-mono-tabular text-[#263344]/70 pt-1">
-              <span>SAIGON EDITION</span>
-              <span className="text-[#F37021] font-semibold">340 GSM</span>
-            </div>
-          </div>
+      <div className="relative w-full h-full bg-[#ECEAE4] dark:bg-[#1B2433] overflow-hidden">
+        <Image
+          src={STUDIO_ASSETS.canvasToteSaigon}
+          alt="Túi Canvas 340gsm in 2 mặt SystemGear & Sài Gòn Skyline"
+          fill
+          referrerPolicy="no-referrer"
+          className="object-cover group-hover:scale-[1.05] transition-transform duration-500"
+        />
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#111827]/75 via-[#111827]/20 to-transparent px-4 py-2.5 flex items-center justify-between text-[10px] font-mono-tabular text-white">
+          <span>CANVAS 340GSM · IN 2 MẶT</span>
+          <span className="text-[#FF8C42] font-semibold">SYSTEMGEAR EDITION</span>
         </div>
       </div>
     );

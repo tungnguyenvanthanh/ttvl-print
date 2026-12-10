@@ -8,6 +8,11 @@ export const STUDIO_ASSETS = {
   mugPress: '/assets/aistudio/M_y-_p-Ly-S_-M_y-_p-H_nh-_nh-L_n-Ly-S_-4_871b64f3.jpg',
   mugLiberation: '/assets/aistudio/cover_d0a302fb.jpg',
   mugCouple: '/assets/aistudio/The_gioi_in_an_20260203145422371ly_su_coc_1761617277442_e2adcdd3.png',
+  metalVideoProcess: '/assets/aistudio/VID_20261209_124136_228_7aedd346.mp4',
+  metalVideoGloss: '/assets/aistudio/MicrosoftTeams-video_1e55f3c3.mp4',
+  metalGalleryWall: '/assets/aistudio/metal_gallery_wall.jpg',
+  canvasToteSaigon: '/assets/aistudio/Ph__ng_ti_n_truy__n_th_ng__1__0d1cfb68.jpg',
+  canvasToteFlap: '/assets/aistudio/Ph__ng_ti_n_truy__n_th_ng_5bd83842.jpg',
 } as const;
 
 export type MugArtworkPresetId = 'liberation' | 'couple';

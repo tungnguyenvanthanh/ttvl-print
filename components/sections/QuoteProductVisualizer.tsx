@@ -110,22 +110,17 @@ export function QuoteProductVisualizer({
 
       case 'canvas-tote':
         return (
-          <div className="relative flex flex-col items-center">
-            <div className="w-14 h-7 border-[5px] border-b-0 border-[#D8D0C5] rounded-t-full -mb-1" />
-            <div className="relative w-32 h-32 rounded-b-md bg-[#F7F4EE] border border-[#D4CBBF] shadow-[0_22px_36px_rgba(0,0,0,0.55)] p-2.5 flex flex-col justify-between">
-              <div className="relative w-full h-22 rounded-[2px] overflow-hidden">
-                <Image
-                  src={STUDIO_ASSETS.saigonArtwork}
-                  alt="Túi Canvas Sài Gòn"
-                  fill
-                  referrerPolicy="no-referrer"
-                  className="object-cover"
-                />
-              </div>
-              <div className="flex items-center justify-between text-[8px] font-mono-tabular text-[#263344]">
-                <span>CANVAS</span>
-                <span className="text-[#F37021] font-bold">340GSM</span>
-              </div>
+          <div className="relative w-56 h-36 rounded-xl overflow-hidden shadow-[0_22px_36px_rgba(0,0,0,0.58)] border border-white/15 bg-[#ECEAE4]">
+            <Image
+              src={STUDIO_ASSETS.canvasToteSaigon}
+              alt="Túi Canvas 340gsm SystemGear 2 mặt"
+              fill
+              referrerPolicy="no-referrer"
+              className="object-cover"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2.5 py-1 text-[9px] font-mono-tabular text-white flex justify-between">
+              <span>CANVAS 340GSM</span>
+              <span className="text-[#FF8C42]">IN 2 MẶT</span>
             </div>
           </div>
         );
