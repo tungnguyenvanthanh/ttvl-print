@@ -12,6 +12,7 @@ import { PortfolioShowcaseSection } from '@/components/sections/PortfolioShowcas
 import { BrandColorLabSection } from '@/components/sections/BrandColorLabSection';
 import { OrderPreflightSection } from '@/components/sections/OrderPreflightSection';
 import { ToastContainer } from '@/components/ui/ToastContainer';
+import { FloatingContactDock } from '@/components/ui/FloatingContactDock';
 
 export default function HomePage() {
   return (
@@ -56,6 +57,7 @@ export default function HomePage() {
 
       <AtelierFooter />
       <ToastContainer />
+      <FloatingContactDock />
     </div>
   );
 }
