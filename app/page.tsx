@@ -2,7 +2,9 @@ import React from 'react';
 import { AtelierHeader } from '@/components/layout/AtelierHeader';
 import { AtelierFooter } from '@/components/layout/AtelierFooter';
 import { AmbientAtelierMotion } from '@/components/motion/AmbientAtelierMotion';
+import KineticMarqueeDivider from '@/components/motion/KineticMarqueeDivider';
 import { SublimationHeroSection } from '@/components/hero/SublimationHeroSection';
+import { Mug3DStudio } from '@/components/mug-studio/Mug3DStudio';
 import { QuoteCalculatorSection } from '@/components/sections/QuoteCalculatorSection';
 import { PortfolioShowcaseSection } from '@/components/sections/PortfolioShowcaseSection';
 import { BrandColorLabSection } from '@/components/sections/BrandColorLabSection';
@@ -19,16 +21,28 @@ export default function HomePage() {
         {/* 350vh Pinned 3D Sublimation Scrollytelling Hero */}
         <SublimationHeroSection />
 
-        {/* Section 1: Bảng Tính Báo Giá In Nhanh Thời Gian Thực */}
+        {/* Dual Counter-Scrolling Kinetic Ribbon Divider */}
+        <KineticMarqueeDivider variant="sublimation" />
+
+        {/* Section 1: Bảng Tính Báo Giá In Nhanh Thời Gian Thực + Live 3D Visualizer */}
         <QuoteCalculatorSection />
 
-        {/* Section 2: Thư Viện Ấn Phẩm & Thiết Bị Xưởng Tương Tác */}
+        {/* Kinetic Craft Ribbon Divider */}
+        <KineticMarqueeDivider variant="craft" />
+
+        {/* Centerpiece 320vh Pinned 3D Ceramic Mug Sublimation Studio */}
+        <Mug3DStudio />
+
+        {/* Section 2: Thư Viện Ấn Phẩm 3D Tilt & Thiết Bị Xưởng Tương Tác */}
         <PortfolioShowcaseSection />
 
-        {/* Section 3: Trình Diễn Bảng Màu Chuẩn Thương Hiệu & WCAG Lab */}
+        {/* Kinetic Atelier Ribbon Divider */}
+        <KineticMarqueeDivider variant="atelier" />
+
+        {/* Section 3: Trình Diễn Bảng Màu Chuẩn Thương Hiệu 3D Flip & WCAG Lab */}
         <BrandColorLabSection />
 
-        {/* Section 4: Gửi File Thiết Kế & Đặt In Nhanh (Preflight + Printable Quote) */}
+        {/* Section 4: Gửi File Thiết Kế (Laser Preflight) & Đặt In Nhanh */}
         <OrderPreflightSection />
       </main>
 

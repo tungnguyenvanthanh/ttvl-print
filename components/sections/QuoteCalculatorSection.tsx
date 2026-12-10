@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { useMotionValueEvent, useReducedMotion, useSpring } from 'motion/react';
 import {
   ArrowRight,
   BookmarkPlus,
@@ -22,6 +23,45 @@ import {
   formatVnd,
 } from '@/lib/studio-data';
 import { useStudioWorkspace } from '@/components/providers/StudioWorkspaceProvider';
+import { QuoteProductVisualizer } from '@/components/sections/QuoteProductVisualizer';
+
+function RollingVndPrice({
+  value,
+  className = '',
+}: {
+  value: number;
+  className?: string;
+}) {
+  const prefersReducedMotion = useReducedMotion();
+  const spanRef = useRef<HTMLSpanElement>(null);
+  const springValue = useSpring(value, {
+    stiffness: 130,
+    damping: 22,
+    mass: 0.45,
+  });
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      if (spanRef.current) {
+        spanRef.current.textContent = formatVnd(value);
+      }
+      return;
+    }
+    springValue.set(value);
+  }, [value, springValue, prefersReducedMotion]);
+
+  useMotionValueEvent(springValue, 'change', (latest) => {
+    if (spanRef.current) {
+      spanRef.current.textContent = formatVnd(latest);
+    }
+  });
+
+  return (
+    <span ref={spanRef} className={className}>
+      {formatVnd(value)}
+    </span>
+  );
+}
 
 export function QuoteCalculatorSection() {
   const {
@@ -33,6 +73,7 @@ export function QuoteCalculatorSection() {
     loadQuoteFromHistory,
     deleteQuoteFromHistory,
     sendActiveQuoteToOrder,
+    tryMugPresetIn3D,
     showToast,
   } = useStudioWorkspace();
 
@@ -447,9 +488,9 @@ export function QuoteCalculatorSection() {
             </div>
           </div>
 
-          {/* Right Column: Sticky Live VND Breakdown & Saved Quote History */}
+          {/* Right Column: Sticky Live 3D Visualizer, VND Breakdown & Saved Quote History */}
           <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
-            <div className="bg-white dark:bg-[#1A2332] border border-[#263344]/15 dark:border-white/12 rounded-xl overflow-hidden">
+            <div className="bg-white dark:bg-[#1A2332] border border-[#263344]/15 dark:border-white/12 rounded-xl overflow-hidden shadow-lg shadow-[#263344]/5 dark:shadow-black/30">
               {/* Top CMYK Architectural Registration Strip */}
               <div className="h-1 w-full flex" aria-hidden="true">
                 <span className="flex-1 bg-[#00AEEF]" />
@@ -457,6 +498,19 @@ export function QuoteCalculatorSection() {
                 <span className="flex-1 bg-[#FFF200]" />
                 <span className="flex-1 bg-[#F37021]" />
               </div>
+
+              {/* Interactive Live 3D/2.5D Product Visualizer */}
+              <QuoteProductVisualizer
+                config={quoteConfig}
+                productName={activeProduct.name}
+                unitLabel={activeProduct.unitLabel}
+                onInspectMug3D={() =>
+                  tryMugPresetIn3D(
+                    quoteConfig.materialId === 'ceramic-heart-gloss' ? 'couple' : 'liberation',
+                    activeProduct.name
+                  )
+                }
+              />
 
               <div className="p-6 sm:p-7">
                 <div className="flex items-start justify-between gap-4">
@@ -479,13 +533,13 @@ export function QuoteCalculatorSection() {
                   <div className="flex items-center justify-between gap-4">
                     <dt className="text-[#64748B] dark:text-[#94A3B8]">Đơn giá in & vật liệu</dt>
                     <dd className="font-mono-tabular font-medium text-[#263344] dark:text-white">
-                      {formatVnd(quoteCalc.effectiveUnitVnd)}
+                      <RollingVndPrice value={quoteCalc.effectiveUnitVnd} />
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-4">
                     <dt className="text-[#64748B] dark:text-[#94A3B8]">Gia công hoàn thiện / sp</dt>
                     <dd className="font-mono-tabular font-medium text-[#263344] dark:text-white">
-                      {formatVnd(quoteCalc.finishingUnitVnd)}
+                      <RollingVndPrice value={quoteCalc.finishingUnitVnd} />
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-4">
@@ -493,7 +547,7 @@ export function QuoteCalculatorSection() {
                       Tạm tính ({quoteConfig.quantity} {activeProduct.unitLabel})
                     </dt>
                     <dd className="font-mono-tabular font-medium text-[#263344] dark:text-white">
-                      {formatVnd(quoteCalc.subtotalBeforeDiscountVnd)}
+                      <RollingVndPrice value={quoteCalc.subtotalBeforeDiscountVnd} />
                     </dd>
                   </div>
 
@@ -501,7 +555,7 @@ export function QuoteCalculatorSection() {
                     <div className="flex items-center justify-between gap-4 text-emerald-700 dark:text-emerald-400">
                       <dt>Chiết khấu số lượng (-{quoteCalc.discountPct}%)</dt>
                       <dd className="font-mono-tabular font-semibold">
-                        −{formatVnd(quoteCalc.discountAmountVnd)}
+                        −<RollingVndPrice value={quoteCalc.discountAmountVnd} />
                       </dd>
                     </div>
                   )}
@@ -510,27 +564,28 @@ export function QuoteCalculatorSection() {
                     <div className="flex items-center justify-between gap-4 text-[#F37021]">
                       <dt>Phụ phí ưu tiên lấy gấp (+35%)</dt>
                       <dd className="font-mono-tabular font-semibold">
-                        +{formatVnd(quoteCalc.expressSurchargeVnd)}
+                        +<RollingVndPrice value={quoteCalc.expressSurchargeVnd} />
                       </dd>
                     </div>
                   )}
                 </dl>
 
-                {/* Grand Total */}
+                {/* Grand Total with Spring-Animated Rolling Price */}
                 <div className="mt-6 pt-5 border-t border-[#263344]/15 dark:border-white/15">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-sm font-semibold text-[#263344] dark:text-white">
                       Tổng cộng dự kiến
                     </span>
-                    <span className="font-mono-tabular text-2xl sm:text-3xl font-bold text-[#F37021]">
-                      {formatVnd(quoteCalc.totalVnd)}
-                    </span>
+                    <RollingVndPrice
+                      value={quoteCalc.totalVnd}
+                      className="font-mono-tabular text-2xl sm:text-3xl font-bold text-[#F37021]"
+                    />
                   </div>
                   <div className="mt-2 flex items-center justify-between text-xs text-[#64748B] dark:text-[#94A3B8]">
                     <span>
                       Đơn giá thực tế:{' '}
                       <strong className="font-mono-tabular text-[#263344] dark:text-[#E2E8F0]">
-                        {formatVnd(quoteCalc.unitFinalVnd)}/{activeProduct.unitLabel}
+                        <RollingVndPrice value={quoteCalc.unitFinalVnd} />/{activeProduct.unitLabel}
                       </strong>
                     </span>
                     <span>Chưa bao gồm VAT 8%</span>

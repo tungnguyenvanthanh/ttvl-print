@@ -14,6 +14,7 @@ import {
   QuoteCalculation,
   SavedQuoteEntry,
   SubmittedOrder,
+  MugArtworkPresetId,
   PRODUCTS,
   MATERIALS,
   DIMENSIONS,
@@ -54,6 +55,9 @@ interface StudioWorkspaceContextValue {
   sendActiveQuoteToOrder: () => void;
   recordSubmittedOrder: (order: SubmittedOrder) => void;
   orderHighlightActive: boolean;
+  activeMugPreset: MugArtworkPresetId;
+  setActiveMugPreset: (preset: MugArtworkPresetId) => void;
+  tryMugPresetIn3D: (preset: MugArtworkPresetId, label: string) => void;
   showToast: (message: string, detail?: string) => void;
   toasts: ToastNotice[];
   dismissToast: (id: number) => void;
@@ -73,6 +77,7 @@ export function StudioWorkspaceProvider({ children }: { children: React.ReactNod
   const [quoteHistory, setQuoteHistory] = useState<SavedQuoteEntry[]>([]);
   const [recentOrders, setRecentOrders] = useState<SubmittedOrder[]>([]);
   const [orderHighlightActive, setOrderHighlightActive] = useState(false);
+  const [activeMugPreset, setActiveMugPreset] = useState<MugArtworkPresetId>('liberation');
   const [toasts, setToasts] = useState<ToastNotice[]>([]);
   const hydratedRef = useRef(false);
   const highlightTimerRef = useRef<number | null>(null);
@@ -221,6 +226,18 @@ export function StudioWorkspaceProvider({ children }: { children: React.ReactNod
     });
   }, []);
 
+  const tryMugPresetIn3D = useCallback(
+    (preset: MugArtworkPresetId, label: string) => {
+      setActiveMugPreset(preset);
+      showToast('Đã nạp mẫu lên Studio Ép Ly Sứ 3D', label);
+      const target = document.getElementById('ep-ly-su-3d');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    },
+    [showToast]
+  );
+
   return (
     <StudioWorkspaceContext.Provider
       value={{
@@ -236,6 +253,9 @@ export function StudioWorkspaceProvider({ children }: { children: React.ReactNod
         sendActiveQuoteToOrder,
         recordSubmittedOrder,
         orderHighlightActive,
+        activeMugPreset,
+        setActiveMugPreset,
+        tryMugPresetIn3D,
         showToast,
         toasts,
         dismissToast,

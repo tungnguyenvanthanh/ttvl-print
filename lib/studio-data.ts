@@ -5,7 +5,12 @@ export const STUDIO_ASSETS = {
   epsonPrinter: '/assets/aistudio/Screenshot_2026-12-10_125956_5d1ef0df.png',
   logoLight: '/assets/aistudio/LOGO_1_452461d7.png',
   logoDark: '/assets/aistudio/LOGO_2_9375e8cc.png',
+  mugPress: '/assets/aistudio/M_y-_p-Ly-S_-M_y-_p-H_nh-_nh-L_n-Ly-S_-4_871b64f3.jpg',
+  mugLiberation: '/assets/aistudio/cover_d0a302fb.jpg',
+  mugCouple: '/assets/aistudio/The_gioi_in_an_20260203145422371ly_su_coc_1761617277442_e2adcdd3.png',
 } as const;
+
+export type MugArtworkPresetId = 'liberation' | 'couple';
 
 export type DivisionId = 'identity' | 'packaging' | 'uv-large' | 'sublimation';
 
@@ -147,7 +152,9 @@ export const MATERIALS: MaterialOption[] = [
   { id: 'poly-pique', name: 'Vải Cá Sấu Poly', spec: '220gsm · Thoáng khí, bắt mực 99%', multiplier: 1.0 },
   { id: 'canvas-340', name: 'Canvas 340gsm', spec: 'Dệt dày tự nhiên · Chịu lực tốt', multiplier: 1.08 },
   { id: 'aluminum-1mm', name: 'Nhôm Phủ Bóng 1mm', spec: 'Chống trầy · Độ sâu màu cao', multiplier: 1.35 },
-  { id: 'ceramic-gloss', name: 'Gốm Sứ Tráng Men A+', spec: '330ml · Men trắng chuẩn nhiệt', multiplier: 0.95 },
+  { id: 'ceramic-gloss', name: 'Gốm Sứ Quai C 11oz (Tráng Men A+)', spec: '330ml · Men trắng bóng chuẩn 185°C', multiplier: 1.0 },
+  { id: 'ceramic-heart-gloss', name: 'Gốm Sứ Quai Tim 11oz (Đôi/Quà Tặng)', spec: '330ml · Quai tim đôi phủ bóng cao cấp', multiplier: 1.18 },
+  { id: 'combo-gift-pack', name: 'Bộ Combo 3 Món Đồng Bộ TNL', spec: 'Ly Sứ 11oz + Áo Polo 220gsm + Túi Canvas 340gsm', multiplier: 1.0 },
   { id: 'couche-300', name: 'Couche 300gsm', spec: 'Bề mặt láng mịn · Chuẩn Offset/KTS', multiplier: 1.0 },
   { id: 'art-paper-320', name: 'Giấy Mỹ Thuật 320gsm', spec: 'Gân nhẹ sang trọng · Bám ép kim', multiplier: 1.28 },
   { id: 'rigid-board-25', name: 'Carton Lạnh 2.5mm', spec: 'Bồi Couche 150gsm · Cứng cáp', multiplier: 1.25 },
@@ -207,13 +214,24 @@ export const PRODUCTS: ProductOption[] = [
   {
     id: 'ceramic-mug',
     divisionId: 'sublimation',
-    name: 'Ly Sứ In Chuyển Nhiệt Quà Tặng',
+    name: 'Ly Sứ Quai C / Quai Tim (11oz)',
     unitLabel: 'ly',
-    baseUnitVnd: 68000,
+    baseUnitVnd: 75000,
     defaultMaterialId: 'ceramic-gloss',
     defaultDimensionId: 'a4',
-    allowedMaterials: ['ceramic-gloss'],
+    allowedMaterials: ['ceramic-gloss', 'ceramic-heart-gloss'],
     allowedDimensions: ['a4'],
+  },
+  {
+    id: 'gift-combo-set',
+    divisionId: 'sublimation',
+    name: 'Combo Quà Tặng (Ly Sứ + Áo Polo + Túi Canvas)',
+    unitLabel: 'bộ',
+    baseUnitVnd: 315000,
+    defaultMaterialId: 'combo-gift-pack',
+    defaultDimensionId: 'a3',
+    allowedMaterials: ['combo-gift-pack'],
+    allowedDimensions: ['a4', 'a3'],
   },
   {
     id: 'business-card-set',
@@ -350,10 +368,13 @@ export interface PortfolioItem {
     | 'polo-saigon'
     | 'tote-saigon'
     | 'metal-bitexco'
+    | 'mug-liberation'
+    | 'mug-couple'
     | 'stationery-tnl'
     | 'rigid-box-tnl'
     | 'uv-backlit';
   featuredSpan?: 'wide' | 'normal';
+  linkedMugPreset?: MugArtworkPresetId;
   specs: {
     dpi: string;
     inkSystem: string;
@@ -390,6 +411,60 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       dimensionId: 'a3',
       finishingIds: ['heat-2sides'],
       quantity: 50,
+      speed: 'standard',
+    },
+  },
+  {
+    id: 'mug-liberation',
+    title: 'Ly Sứ Kỷ Niệm — "Mừng Đại Lễ Giải Phóng"',
+    divisionId: 'sublimation',
+    categoryLabel: 'Quà tặng Chuyển nhiệt',
+    summary:
+      'Cặp ly sứ 11oz men bóng cao cấp in vòng 360° họa tiết chibi kỷ niệm Đại lễ Giải phóng cùng lá cờ đỏ sao vàng & tên riêng Hồng Ngọc sắc nét.',
+    mockupKind: 'mug-liberation',
+    linkedMugPreset: 'liberation',
+    specs: {
+      dpi: '2400 × 1200 DPI',
+      inkSystem: 'Epson UltraChrome DS High-Density',
+      materialGsm: 'Gốm Sứ Tráng Men Polymer A+ 11oz',
+      pressTemp: '185°C',
+      pressTime: '180 giây · Khuôn ép 360°',
+      colorProfile: 'Ceramic Gloss ICC · Bền máy rửa chén',
+    },
+    linkedQuotePreset: {
+      divisionId: 'sublimation',
+      productId: 'ceramic-mug',
+      materialId: 'ceramic-gloss',
+      dimensionId: 'a4',
+      finishingIds: ['gift-box-pack'],
+      quantity: 50,
+      speed: 'standard',
+    },
+  },
+  {
+    id: 'mug-couple',
+    title: 'Ly Sứ Đôi — "Anh Chiều · Bé Điệu"',
+    divisionId: 'sublimation',
+    categoryLabel: 'Quà tặng Chuyển nhiệt',
+    summary:
+      'Bộ ly sứ đôi cá nhân hóa chibi chân dung áo yếm vàng-xanh kèm chữ "Anh chiều" & "Bé điệu", lớp men bóng chống trầy giữ màu tươi rực rỡ.',
+    mockupKind: 'mug-couple',
+    linkedMugPreset: 'couple',
+    specs: {
+      dpi: '2400 × 1200 DPI',
+      inkSystem: 'Epson UltraChrome DS (CMYK)',
+      materialGsm: 'Gốm Sứ Quai C / Quai Tim 11oz',
+      pressTemp: '185°C',
+      pressTime: '180 giây · Cố định băng keo Kapton',
+      colorProfile: 'Skin-Tone Portrait ICC · Chuẩn màu 99%',
+    },
+    linkedQuotePreset: {
+      divisionId: 'sublimation',
+      productId: 'ceramic-mug',
+      materialId: 'ceramic-heart-gloss',
+      dimensionId: 'a4',
+      finishingIds: ['gift-box-pack'],
+      quantity: 10,
       speed: 'standard',
     },
   },
@@ -534,6 +609,7 @@ export interface EquipmentItem {
   specs: Array<{ label: string; value: string }>;
   modalSpecs: PortfolioItem['specs'];
   linkedQuotePreset: QuoteConfig;
+  linkedMugPreset?: MugArtworkPresetId;
 }
 
 export const STUDIO_EQUIPMENT: EquipmentItem[] = [
@@ -598,6 +674,38 @@ export const STUDIO_EQUIPMENT: EquipmentItem[] = [
       quantity: 10,
       speed: 'standard',
     },
+  },
+  {
+    id: 'mug-press-digital',
+    name: 'Máy Ép Nhiệt Ly Sứ Kỹ Thuật Số 360°',
+    role: 'Khuôn ép silicone đỏ ôm trọn thân ly 11oz — Đếm ngược LED tự động',
+    image: STUDIO_ASSETS.mugPress,
+    summary:
+      'Trang bị khuôn nhiệt bọc silicone đỏ chịu nhiệt cao, tay gạt trợ lực đỏ-đen và bộ điều khiển LED số chính xác 185°C / 180 giây giúp hình in bám sâu đều vòng thân ly.',
+    specs: [
+      { label: 'Khuôn ôm thân ly', value: 'Ly 11oz · Góc phủ 360°' },
+      { label: 'Nhiệt độ ép chuẩn', value: '185°C (±1°C LED số)' },
+      { label: 'Thời gian thăng hoa', value: '180 giây · Tự báo chuông' },
+      { label: 'Hệ tay gạt khóa', value: 'Đòn bẩy lò xo chống trượt' },
+    ],
+    modalSpecs: {
+      dpi: 'Tương thích bản in Epson 2400 DPI',
+      inkSystem: 'Thăng hoa phủ men Polymer gốm sứ',
+      materialGsm: 'Ly sứ trắng, ly quai tim, ly đổi màu 11oz',
+      pressTemp: '185°C chuẩn xác toàn chu vi',
+      pressTime: '180 giây · Làm nguội tự nhiên',
+      colorProfile: 'Độ phủ men bóng chống rửa trôi > 500 lượt',
+    },
+    linkedQuotePreset: {
+      divisionId: 'sublimation',
+      productId: 'ceramic-mug',
+      materialId: 'ceramic-gloss',
+      dimensionId: 'a4',
+      finishingIds: ['gift-box-pack'],
+      quantity: 50,
+      speed: 'standard',
+    },
+    linkedMugPreset: 'liberation',
   },
 ];
 

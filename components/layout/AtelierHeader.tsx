@@ -9,6 +9,7 @@ import { ThemeMode, useTheme } from '@/components/providers/ThemeProvider';
 const NAV_LINKS = [
   { href: '#quy-trinh-3d', label: 'Quy trình 3D' },
   { href: '#bao-gia', label: 'Báo giá' },
+  { href: '#ep-ly-su-3d', label: 'Ép ly 3D' },
   { href: '#an-pham', label: 'Ấn phẩm' },
   { href: '#bang-mau', label: 'Bảng màu' },
 ];

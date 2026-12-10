@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
+import { motion } from 'motion/react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -12,6 +13,7 @@ import {
   Phone,
   Printer,
   Receipt,
+  ScanLine,
   Trash2,
   X,
 } from 'lucide-react';
@@ -86,6 +88,8 @@ export function OrderPreflightSection() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [files, setFiles] = useState<PreflightFileItem[]>([]);
+  const [scanningIds, setScanningIds] = useState<string[]>([]);
+  const scanTimersRef = useRef<number[]>([]);
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -94,6 +98,13 @@ export function OrderPreflightSection() {
   const [formError, setFormError] = useState<string | null>(null);
   const [activeReceipt, setActiveReceipt] = useState<SubmittedOrder | null>(null);
   const draftHydratedRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      scanTimersRef.current.forEach((id) => window.clearTimeout(id));
+      scanTimersRef.current = [];
+    };
+  }, []);
 
   // Restore draft customer info & uploaded file metadata from localStorage
   useEffect(() => {
@@ -147,6 +158,15 @@ export function OrderPreflightSection() {
     };
   }, [quoteConfig]);
 
+  const triggerLaserPreflightScan = (fileIds: string[]) => {
+    if (fileIds.length === 0) return;
+    setScanningIds((prev) => Array.from(new Set([...prev, ...fileIds])));
+    const timer = window.setTimeout(() => {
+      setScanningIds((prev) => prev.filter((id) => !fileIds.includes(id)));
+    }, 1400);
+    scanTimersRef.current.push(timer);
+  };
+
   const handleFilesAdded = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
     const added: PreflightFileItem[] = [];
@@ -164,21 +184,27 @@ export function OrderPreflightSection() {
     }
     if (added.length > 0) {
       setFiles((prev) => [...prev, ...added].slice(0, 6));
-      showToast(`Đã kiểm tra Preflight ${added.length} file thiết kế`);
+      triggerLaserPreflightScan(added.map((f) => f.id));
+      showToast(`Đang quét Preflight Laser cho ${added.length} file thiết kế`);
     }
   };
 
   const addSampleArtworkFile = () => {
     const sample = inspectPrintFile('Saigon_Skyline_Sublimation_300DPI.pdf', 4_850_000);
-    setFiles((prev) => {
-      if (prev.some((f) => f.name === sample.name)) return prev;
-      return [...prev, sample];
-    });
-    showToast('Đã nạp file mẫu để kiểm tra Preflight', 'CMYK · 300 DPI · Tràn lề 3mm Đạt chuẩn');
+    const existing = files.find((f) => f.name === sample.name);
+    if (existing) {
+      triggerLaserPreflightScan([existing.id]);
+      showToast('Chạy lại quét Laser Preflight', '300 DPI · Hệ màu CMYK · Tràn lề 3mm');
+      return;
+    }
+    setFiles((prev) => [...prev, sample]);
+    triggerLaserPreflightScan([sample.id]);
+    showToast('Đang quét Laser Preflight file mẫu', '300 DPI · Hệ màu chuẩn · Tràn lề 3mm');
   };
 
   const removeFile = (id: string) => {
     setFiles((prev) => prev.filter((f) => f.id !== id));
+    setScanningIds((prev) => prev.filter((scanId) => scanId !== id));
   };
 
   const handleSubmitOrder = (e: React.FormEvent) => {
@@ -322,12 +348,21 @@ export function OrderPreflightSection() {
                     fileInputRef.current?.click();
                   }
                 }}
-                className={`rounded-xl border-2 border-dashed p-7 text-center transition-colors cursor-pointer ${
+                className={`relative overflow-hidden rounded-xl border-2 border-dashed p-7 text-center transition-colors cursor-pointer ${
                   isDragging
-                    ? 'border-[#F37021] bg-[#F37021]/[0.06]'
+                    ? 'border-[#F37021] bg-[#F37021]/[0.08]'
                     : 'border-[#263344]/20 dark:border-white/20 hover:border-[#F37021]/70 bg-[#F8FAFC] dark:bg-[#111827]/60'
                 }`}
               >
+                {(isDragging || scanningIds.length > 0) && (
+                  <motion.div
+                    aria-hidden="true"
+                    initial={{ top: '0%' }}
+                    animate={{ top: ['0%', '100%', '0%'] }}
+                    transition={{ duration: 1.35, repeat: Infinity, ease: 'easeInOut' }}
+                    className="pointer-events-none absolute inset-x-0 z-10 h-0.5 bg-gradient-to-r from-transparent via-[#F37021] to-transparent shadow-[0_0_16px_3px_rgba(243,112,33,0.75)]"
+                  />
+                )}
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -350,55 +385,84 @@ export function OrderPreflightSection() {
                 </div>
               </div>
 
-              {/* Inspected File List */}
+              {/* Inspected File List with Animated Laser Preflight Scanline */}
               {files.length > 0 && (
                 <ul className="mt-4 space-y-2.5">
-                  {files.map((file) => (
-                    <li
-                      key={file.id}
-                      className="rounded-lg border border-[#263344]/12 dark:border-white/10 p-3.5 bg-[#F8FAFC] dark:bg-[#111827]/70 flex items-start justify-between gap-3"
-                    >
-                      <div className="flex items-start gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-md bg-[#263344] dark:bg-[#263344] text-white font-mono-tabular text-xs font-bold flex items-center justify-center shrink-0">
-                          {file.extension}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-semibold text-[#263344] dark:text-white truncate">
-                              {file.name}
-                            </span>
-                            <span className="text-xs font-mono-tabular text-[#64748B] dark:text-[#94A3B8] shrink-0">
-                              {formatBytes(file.sizeBytes)}
-                            </span>
-                          </div>
+                  {files.map((file) => {
+                    const isScanning = scanningIds.includes(file.id);
+                    return (
+                      <li
+                        key={file.id}
+                        className={`relative overflow-hidden rounded-lg border p-3.5 flex items-start justify-between gap-3 transition-colors ${
+                          isScanning
+                            ? 'border-[#F37021] bg-[#F37021]/[0.05] dark:bg-[#F37021]/10'
+                            : 'border-[#263344]/12 dark:border-white/10 bg-[#F8FAFC] dark:bg-[#111827]/70'
+                        }`}
+                      >
+                        {isScanning && (
+                          <motion.div
+                            aria-hidden="true"
+                            initial={{ x: '-100%' }}
+                            animate={{ x: '220%' }}
+                            transition={{ duration: 1.25, ease: 'easeInOut' }}
+                            className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-[#F37021]/28 to-transparent border-r-2 border-[#00AEEF] shadow-[0_0_20px_rgba(0,174,239,0.55)]"
+                          />
+                        )}
+                        <div className="relative z-10 flex items-start gap-3 min-w-0">
                           <div
-                            className={`mt-1 flex flex-wrap items-center gap-1.5 text-xs ${
-                              file.passed
-                                ? 'text-emerald-700 dark:text-emerald-400'
-                                : 'text-amber-700 dark:text-amber-400'
+                            className={`w-10 h-10 rounded-md text-white font-mono-tabular text-xs font-bold flex items-center justify-center shrink-0 transition-colors ${
+                              isScanning ? 'bg-[#F37021]' : 'bg-[#263344]'
                             }`}
                           >
-                            {file.passed ? (
-                              <FileCheck2 className="w-3.5 h-3.5 shrink-0" />
+                            {isScanning ? <ScanLine className="w-4 h-4" /> : file.extension}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-semibold text-[#263344] dark:text-white truncate">
+                                {file.name}
+                              </span>
+                              <span className="text-xs font-mono-tabular text-[#64748B] dark:text-[#94A3B8] shrink-0">
+                                {formatBytes(file.sizeBytes)}
+                              </span>
+                            </div>
+                            {isScanning ? (
+                              <div className="mt-1 flex items-center gap-1.5 text-xs font-mono-tabular font-semibold text-[#F37021]">
+                                <ScanLine className="w-3.5 h-3.5 shrink-0" />
+                                <span>
+                                  Đang quét Laser RIP · Kiểm tra 300 DPI · Hệ màu CMYK · Tràn lề 3mm...
+                                </span>
+                              </div>
                             ) : (
-                              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                              <div
+                                className={`mt-1 flex flex-wrap items-center gap-1.5 text-xs ${
+                                  file.passed
+                                    ? 'text-emerald-700 dark:text-emerald-400'
+                                    : 'text-amber-700 dark:text-amber-400'
+                                }`}
+                              >
+                                {file.passed ? (
+                                  <FileCheck2 className="w-3.5 h-3.5 shrink-0" />
+                                ) : (
+                                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                                )}
+                                <span>
+                                  {file.colorSpace} · {file.resolutionLabel} · {file.bleedStatus}
+                                </span>
+                              </div>
                             )}
-                            <span>
-                              {file.colorSpace} · {file.resolutionLabel} · {file.bleedStatus}
-                            </span>
                           </div>
                         </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => removeFile(file.id)}
-                        aria-label={`Xóa file ${file.name}`}
-                        className="p-1.5 rounded-md text-[#64748B] hover:text-red-600 transition-colors cursor-pointer shrink-0"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </li>
-                  ))}
+                        <button
+                          type="button"
+                          onClick={() => removeFile(file.id)}
+                          aria-label={`Xóa file ${file.name}`}
+                          className="relative z-10 p-1.5 rounded-md text-[#64748B] hover:text-red-600 transition-colors cursor-pointer shrink-0"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>
