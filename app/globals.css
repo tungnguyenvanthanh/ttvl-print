@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --brand-orange: #F37021;
+  --brand-orange-light: #FF8C42;
+  --brand-navy: #263344;
+  --brand-navy-deep: #111827;
+  --surface-light: #F8FAFC;
+  --surface-card-light: #FFFFFF;
+  --cmyk-cyan: #00AEEF;
+  --cmyk-magenta: #EC008C;
+  --cmyk-yellow: #FFF200;
+  --cmyk-key: #231F20;
+
+  --atelier-bg: #F8FAFC;
+  --atelier-surface: #FFFFFF;
+  --atelier-surface-muted: #F1F5F9;
+  --atelier-ink: #1E293B;
+  --atelier-ink-muted: #475569;
+  --atelier-border: rgba(38, 51, 68, 0.12);
+}
+
+.dark {
+  --atelier-bg: #111827;
+  --atelier-surface: #1A2332;
+  --atelier-surface-muted: #212C3F;
+  --atelier-ink: #F8FAFC;
+  --atelier-ink-muted: #94A3B8;
+  --atelier-border: rgba(248, 250, 252, 0.11);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: var(--atelier-bg);
+    color: var(--atelier-ink);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.atelier-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--atelier-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--atelier-border) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Dedicated A4 print layout for Section 4 Quotation & Order Confirmation Receipt */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #tnl-printable-receipt,
+  #tnl-printable-receipt * {
+    visibility: visible;
+  }
+
+  #tnl-printable-receipt {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 24px;
+    background: #ffffff !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+    border: none !important;
+    z-index: 9999;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

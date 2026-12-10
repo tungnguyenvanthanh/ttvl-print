@@ -1,0 +1,6 @@
+{
+  "name": "TNL DESIGN & PRINT",
+  "description": "Xưởng thiết kế sáng tạo, in ấn đa chất liệu và sản xuất quà tặng chuyển nhiệt chuyên nghiệp tại TP.HCM — mô phỏng quy trình Epson SC-F530 3D, báo giá thời gian thực và đặt in nhanh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
